@@ -10,22 +10,22 @@ QLIB_PATH = Path(__file__).absolute().resolve().parent.parent
 
 class InfoCollector:
     """
-    User could collect system info by following commands
+    用户可以通过以下命令收集系统信息
     `cd scripts && python collect_info.py all`
-    - NOTE: please avoid running this script in the project folder which contains `qlib`
+    - 注意：请避免在包含`qlib`的项目文件夹中运行此脚本
     """
 
     def sys(self):
-        """collect system related info"""
+        """收集系统相关信息"""
         for method in ["system", "machine", "platform", "version"]:
             print(getattr(platform, method)())
 
     def py(self):
-        """collect Python related info"""
+        """收集Python相关信息"""
         print("Python version: {}".format(sys.version.replace("\n", " ")))
 
     def qlib(self):
-        """collect qlib related info"""
+        """收集qlib相关信息"""
         print("Qlib version: {}".format(qlib.__version__))
         REQUIRED = [
             "setuptools",
@@ -61,7 +61,7 @@ class InfoCollector:
             print(f"{package}=={version}")
 
     def all(self):
-        """collect all info"""
+        """收集所有信息"""
         for method in ["sys", "py", "qlib"]:
             getattr(self, method)()
             print()

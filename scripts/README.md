@@ -1,53 +1,53 @@
 
-- [Download Qlib Data](#Download-Qlib-Data)
-  - [Download CN Data](#Download-CN-Data)
-  - [Download US Data](#Download-US-Data)
-  - [Download CN Simple Data](#Download-CN-Simple-Data)
-  - [Help](#Help)
-- [Using in Qlib](#Using-in-Qlib)
-  - [US data](#US-data)
-  - [CN data](#CN-data)
+- [下载Qlib数据](#下载Qlib数据)
+  - [下载中国数据](#下载中国数据)
+  - [下载美国数据](#下载美国数据)
+  - [下载中国简单数据](#下载中国简单数据)
+  - [帮助](#帮助)
+- [在Qlib中使用](#在Qlib中使用)
+  - [美国数据](#美国数据)
+  - [中国数据](#中国数据)
 
 
-## Download Qlib Data
+## 下载Qlib数据
 
 
-### Download CN Data
+### 下载中国数据
 
 ```bash
-# daily data
+# 日频数据
 python get_data.py qlib_data --target_dir ~/.qlib/qlib_data/cn_data --region cn
 
-# 1min  data (Optional for running non-high-frequency strategies)
+# 1分钟数据（运行非高频策略时可选）
 python get_data.py qlib_data --target_dir ~/.qlib/qlib_data/cn_data_1min --region cn --interval 1min
 ```
 
-### Download US Data
+### 下载美国数据
 
 
 ```bash
 python get_data.py qlib_data --target_dir ~/.qlib/qlib_data/us_data --region us
 ```
 
-### Download CN Simple Data
+### 下载中国简单数据
 
 ```bash
 python get_data.py qlib_data --name qlib_data_simple --target_dir ~/.qlib/qlib_data/cn_data --region cn
 ```
 
-### Help
+### 帮助
 
 ```bash
 python get_data.py qlib_data --help
 ```
 
-## Using in Qlib
-> For more information: https://qlib.readthedocs.io/en/latest/start/initialization.html
+## 在Qlib中使用
+> 更多信息: https://qlib.readthedocs.io/en/latest/start/initialization.html
 
 
-### US data
+### 美国数据
 
-> Need to download data first: [Download US Data](#Download-US-Data)
+> 需要先下载数据: [下载美国数据](#下载美国数据)
 
 ```python
 import qlib
@@ -56,9 +56,9 @@ provider_uri = "~/.qlib/qlib_data/us_data"  # target_dir
 qlib.init(provider_uri=provider_uri, region=REG_US)
 ```
 
-### CN data
+### 中国数据
 
-> Need to download data first: [Download CN Data](#Download-CN-Data)
+> 需要先下载数据: [下载中国数据](#下载中国数据)
 
 ```python
 import qlib
@@ -68,8 +68,8 @@ provider_uri = "~/.qlib/qlib_data/cn_data"  # target_dir
 qlib.init(provider_uri=provider_uri, region=REG_CN)
 ```
 
-## Use Crowd Sourced Data
-The is also a [crowd sourced version of qlib data](data_collector/crowd_source/README.md): https://github.com/chenditc/investment_data/releases
+## 使用众包数据
+还有一个[qlib数据的众包版本](data_collector/crowd_source/README.md): https://github.com/chenditc/investment_data/releases
 ```bash
 wget https://github.com/chenditc/investment_data/releases/latest/download/qlib_bin.tar.gz
 tar -zxvf qlib_bin.tar.gz -C ~/.qlib/qlib_data/cn_data --strip-components=2

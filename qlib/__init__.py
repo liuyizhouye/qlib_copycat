@@ -8,7 +8,7 @@ try:
     from ._version import version as __version__
 except ImportError:
     __version__ = get_version(root="..", relative_to=__file__)
-__version__bak = __version__  # This version is backup for QlibConfig.reset_qlib_version
+__version__bak = __version__  # 此版本用于 QlibConfig.reset_qlib_version 的备份
 import logging
 import os
 import platform
@@ -21,22 +21,23 @@ from ruamel.yaml import YAML
 from .log import get_module_logger
 
 
-# init qlib
+# 初始化 qlib
 def init(default_conf="client", **kwargs):
     """
+    初始化 qlib
 
-    Parameters
+    参数
     ----------
     default_conf: str
-        the default value is client. Accepted values: client/server.
+        默认值为 client。可接受的值：client/server。
     **kwargs :
         clear_mem_cache: str
-            the default value is True;
-            Will the memory cache be clear.
-            It is often used to improve performance when init will be called for multiple times
+            默认值为 True；
+            是否清除内存缓存。
+            当 init 将被多次调用时，通常用于提高性能
         skip_if_reg: bool: str
-            the default value is True;
-            When using the recorder, skip_if_reg can set to True to avoid loss of recorder.
+            默认值为 True；
+            使用记录器时，skip_if_reg 可以设置为 True 以避免丢失记录器。
 
     """
     from .config import C  # pylint: disable=C0415
@@ -46,8 +47,8 @@ def init(default_conf="client", **kwargs):
 
     skip_if_reg = kwargs.pop("skip_if_reg", False)
     if skip_if_reg and C.registered:
-        # if we reinitialize Qlib during running an experiment `R.start`.
-        # it will result in loss of the recorder
+        # 如果我们在运行实验 `R.start` 期间重新初始化 Qlib。
+        # 这将导致记录器丢失
         logger.warning("Skip initialization because `skip_if_reg is True`")
         return
 
@@ -57,10 +58,10 @@ def init(default_conf="client", **kwargs):
     C.set(default_conf, **kwargs)
     get_module_logger.setLevel(C.logging_level)
 
-    # mount nfs
+    # 挂载 nfs
     for _freq, provider_uri in C.provider_uri.items():
         mount_path = C["mount_path"][_freq]
-        # check path if server/local
+        # 检查路径是服务器还是本地
         uri_type = C.dpm.get_uri_type(provider_uri)
         if uri_type == C.LOCAL_URI:
             if not Path(provider_uri).exists():
@@ -90,21 +91,21 @@ def _mount_nfs_uri(provider_uri, mount_path, auto_mount: bool = False):
         raise ValueError(f"Invalid mount path: {mount_path}!")
     if not re.match(r"^[a-zA-Z0-9.:/\-_]+$", provider_uri):
         raise ValueError(f"Invalid provider_uri format: {provider_uri}")
-    # FIXME: the C["provider_uri"] is modified in this function
-    # If it is not modified, we can pass only  provider_uri or mount_path instead of C
+    # FIXME: 在此函数中修改了 C["provider_uri"]
+    # 如果不修改，我们可以只传递 provider_uri 或 mount_path 而不是 C
     mount_command = ["sudo", "mount.nfs", provider_uri, mount_path]
-    # If the provider uri looks like this 172.23.233.89//data/csdesign'
-    # It will be a nfs path. The client provider will be used
+    # 如果 provider uri 看起来像这样 172.23.233.89//data/csdesign'
+    # 它将是一个 nfs 路径。将使用客户端提供程序
     if not auto_mount:  # pylint: disable=R1702
         if not Path(mount_path).exists():
             raise FileNotFoundError(
                 f"Invalid mount path: {mount_path}! Please mount manually: {' '.join(mount_command)} or Set init parameter `auto_mount=True`"
             )
     else:
-        # Judging system type
+        # 判断系统类型
         sys_type = platform.system()
         if "windows" in sys_type.lower():
-            # system: window
+            # 系统：Windows
             try:
                 subprocess.run(
                     ["mount", "-o", "anon", provider_uri, mount_path],
@@ -124,10 +125,10 @@ def _mount_nfs_uri(provider_uri, mount_path, auto_mount: bool = False):
                 else:
                     raise OSError(f"Unknown mount error: {error_output.strip()}") from e
         else:
-            # system: linux/Unix/Mac
-            # check mount
+            # 系统：linux/Unix/Mac
+            # 检查挂载
             _remote_uri = provider_uri[:-1] if provider_uri.endswith("/") else provider_uri
-            # `mount a /b/c` is different from `mount a /b/c/`. So we convert it into string to make sure handling it accurately
+            # `mount a /b/c` 与 `mount a /b/c/` 不同。因此我们将其转换为字符串以确保准确处理
             mount_path = str(mount_path)
             _mount_path = mount_path[:-1] if mount_path.endswith("/") else mount_path
             _check_level_num = 2
@@ -165,12 +166,12 @@ def _mount_nfs_uri(provider_uri, mount_path, auto_mount: bool = False):
                         f"Failed to create directory {mount_path}, please create {mount_path} manually!"
                     ) from e
 
-                # check nfs-common
+                # 检查 nfs-common
                 command_res = os.popen("dpkg -l | grep nfs-common")
                 command_res = command_res.readlines()
                 if not command_res:
                     raise OSError("nfs-common is not found, please install it by execute: sudo apt install nfs-common")
-                # manually mount
+                # 手动挂载
                 try:
                     subprocess.run(mount_command, check=True, capture_output=True, text=True)
                     LOG.info("Mount finished.")
@@ -186,9 +187,9 @@ def _mount_nfs_uri(provider_uri, mount_path, auto_mount: bool = False):
 
 
 def init_from_yaml_conf(conf_path, **kwargs):
-    """init_from_yaml_conf
+    """从 yaml 配置文件初始化
 
-    :param conf_path: A path to the qlib config in yml format
+    :param conf_path: qlib 配置文件的路径，格式为 yml
     """
 
     if conf_path is None:
@@ -204,30 +205,30 @@ def init_from_yaml_conf(conf_path, **kwargs):
 
 def get_project_path(config_name="config.yaml", cur_path: Union[Path, str, None] = None) -> Path:
     """
-    If users are building a project follow the following pattern.
-    - Qlib is a sub folder in project path
-    - There is a file named `config.yaml` in qlib.
+    如果用户按照以下模式构建项目。
+    - Qlib 是项目路径中的子文件夹
+    - 在 qlib 中有一个名为 `config.yaml` 的文件。
 
-    For example:
-        If your project file system structure follows such a pattern
+    例如：
+        如果您的项目文件系统结构遵循这样的模式
 
             <project_path>/
               - config.yaml
-              - ...some folders...
+              - ...一些文件夹...
                 - qlib/
 
-        This folder will return <project_path>
+        此文件夹将返回 <project_path>
 
-        NOTE: link is not supported here.
+        注意：此处不支持链接。
 
 
-    This method is often used when
-    - user want to use a relative config path instead of hard-coding qlib config path in code
+    此方法通常在以下情况下使用
+    - 用户想要使用相对配置路径，而不是在代码中硬编码 qlib 配置路径
 
-    Raises
+    抛出异常
     ------
     FileNotFoundError:
-        If project path is not found
+        如果未找到项目路径
     """
     if cur_path is None:
         cur_path = Path(__file__).absolute().resolve()

@@ -11,11 +11,11 @@ from qlib.data import D
 
 
 class DataHealthChecker:
-    """Checks a dataset for data completeness and correctness. The data will be converted to a pd.DataFrame and checked for the following problems:
-    - any of the columns ["open", "high", "low", "close", "volume"] are missing
-    - any data is missing
-    - any step change in the OHLCV columns is above a threshold (default: 0.5 for price, 3 for volume)
-    - any factor is missing
+    """检查数据集的数据完整性和正确性。数据将被转换为pd.DataFrame并检查以下问题：
+    - 列["open", "high", "low", "close", "volume"]中的任何一列缺失
+    - 任何数据缺失
+    - OHLCV列中的任何步长变化超过阈值（默认：价格0.5，成交量3）
+    - 任何因子缺失
     """
 
     def __init__(
@@ -27,8 +27,8 @@ class DataHealthChecker:
         large_step_threshold_volume=3,
         missing_data_num=0,
     ):
-        assert csv_path or qlib_dir, "One of csv_path or qlib_dir should be provided."
-        assert not (csv_path and qlib_dir), "Only one of csv_path or qlib_dir should be provided."
+        assert csv_path or qlib_dir, "应提供csv_path或qlib_dir中的一个。"
+        assert not (csv_path and qlib_dir), "只应提供csv_path或qlib_dir中的一个。"
 
         self.data = {}
         self.problems = {}
@@ -38,9 +38,9 @@ class DataHealthChecker:
         self.missing_data_num = missing_data_num
 
         if csv_path:
-            assert os.path.isdir(csv_path), f"{csv_path} should be a directory."
+            assert os.path.isdir(csv_path), f"{csv_path}应该是一个目录。"
             files = [f for f in os.listdir(csv_path) if f.endswith(".csv")]
-            for filename in tqdm(files, desc="Loading data"):
+            for filename in tqdm(files, desc="加载数据"):
                 df = pd.read_csv(os.path.join(csv_path, filename))
                 self.data[filename] = df
 
@@ -69,7 +69,7 @@ class DataHealthChecker:
         print(df)
 
     def check_missing_data(self) -> Optional[pd.DataFrame]:
-        """Check if any data is missing in the DataFrame."""
+        """检查DataFrame中是否有任何数据缺失。"""
         result_dict = {
             "instruments": [],
             "open": [],
@@ -96,7 +96,7 @@ class DataHealthChecker:
             return None
 
     def check_large_step_changes(self) -> Optional[pd.DataFrame]:
-        """Check if there are any large step changes above the threshold in the OHLCV columns."""
+        """检查OHLCV列中是否有任何超过阈值的大步长变化。"""
         result_dict = {
             "instruments": [],
             "col_name": [],
@@ -125,7 +125,7 @@ class DataHealthChecker:
             return None
 
     def check_required_columns(self) -> Optional[pd.DataFrame]:
-        """Check if any of the required columns (OLHCV) are missing in the DataFrame."""
+        """检查DataFrame中是否缺少任何必需的列（OLHCV）。"""
         required_columns = ["open", "high", "low", "close", "volume"]
         result_dict = {
             "instruments": [],
@@ -145,7 +145,7 @@ class DataHealthChecker:
             return None
 
     def check_missing_factor(self) -> Optional[pd.DataFrame]:
-        """Check if the 'factor' column is missing in the DataFrame."""
+        """检查DataFrame中是否缺少'factor'列。"""
         result_dict = {
             "instruments": [],
             "missing_factor_col": [],

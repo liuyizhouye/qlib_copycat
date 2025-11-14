@@ -108,7 +108,7 @@ class CheckBin:
             return self.COMPARE_ERROR
 
     def check(self):
-        """Check whether the bin file after ``dump_bin.py`` is executed is consistent with the original csv file data"""
+        """检查执行``dump_bin.py``后的bin文件是否与原始csv文件数据一致"""
         logger.info("start check......")
 
         error_list = []
